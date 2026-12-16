@@ -1,0 +1,454 @@
+import java.util.Scanner;
+
+class GiftSet {
+
+private String name;
+
+private double lollipopsWeight;
+private double chocolateWeight;
+private double wafersWeight;
+private double drageeWeight;
+
+private double lollipopsPrice;
+private double chocolatePrice;
+private double wafersPrice;
+private double drageePrice;
+
+
+public void setName(String name) {
+this.name= name;
+}
+
+public void setLollipopsWeight(double weight) {
+this.lollipopsWeight = weight;
+}
+
+public void setChocolateWeight(double weight) {
+this.chocolateWeight = weight;
+}
+
+public void setWafersWeight(double weight) {
+this.wafersWeight = weight;
+}
+
+public void setDrageeWeight(double weight) {
+this.drageeWeight = weight;
+}
+
+
+public void setLollipopsPrice(double price) {
+this.lollipopsPrice = price;
+}
+
+public void setChocolatePrice(double price) {
+this.chocolatePrice = price;
+}
+
+public void setWafersPrice(double price) {
+this.wafersPrice = price;
+}
+
+public void setDrageePrice(double price) {
+this.drageePrice = price;
+}
+
+
+// Загальна вага набору
+public double getTotalWeight() {
+
+return lollipopsWeight
++ chocolateWeight
++ wafersWeight
++ drageeWeight;
+}
+
+
+// Загальна ціна набору
+public double getTotalPrice() {
+
+return lollipopsWeight * lollipopsPrice
++ chocolateWeight * chocolatePrice
++ wafersWeight * wafersPrice
++ drageeWeight * drageePrice;
+}
+
+
+// Виведення інформації про набір
+public void showInfo() {
+
+System.out.println();
+System.out.println("======================================");
+System.out.println("ПОДАРУНКОВИЙ НАБІР");
+System.out.println("======================================");
+
+System.out.println("Назва набору: " + name);
+
+System.out.println();
+
+System.out.println("Льодяники: "
++ lollipopsWeight + " кг");
+
+System.out.println("Шоколадні цукерки: "
++ chocolateWeight + " кг");
+
+System.out.println("Вафлі: "
++ wafersWeight + " кг");
+
+System.out.println("Драже: "
++ drageeWeight + " кг");
+
+System.out.println();
+
+System.out.printf(
+"Загальна вага: %.2f кг%n",
+getTotalWeight()
+);
+
+System.out.printf(
+"Загальна ціна: %.2f грн%n",
+getTotalPrice()
+);
+
+System.out.println("======================================");
+}
+}
+
+
+// =====================================================
+// BUILDER — інтерфейс будівельника
+// =====================================================
+
+interface GiftSetBuilder {
+
+void reset();
+
+void setName();
+
+void setLollipopsWeight();
+
+void setChocolateWeight();
+
+void setWafersWeight();
+
+void setDrageeWeight();
+
+GiftSet getGiftSet();
+}
+
+
+// =====================================================
+// BUILDER — економічний набір «Ласунка»
+// =====================================================
+
+class LasunkaBuilder implements GiftSetBuilder {
+
+private GiftSet giftSet;
+
+
+public LasunkaBuilder() {
+reset();
+}
+
+
+@Override
+public void reset() {
+giftSet = new GiftSet();
+}
+
+
+@Override
+public void setName() {
+giftSet.setName("Ласунка");
+}
+
+
+@Override
+public void setLollipopsWeight() {
+giftSet.setLollipopsWeight(0.30);
+}
+
+
+@Override
+public void setChocolateWeight() {
+giftSet.setChocolateWeight(0.50);
+}
+
+
+@Override
+public void setWafersWeight() {
+giftSet.setWafersWeight(0.70);
+}
+
+
+@Override
+public void setDrageeWeight() {
+giftSet.setDrageeWeight(0.50);
+}
+
+@Override
+public GiftSet getGiftSet() {
+return giftSet;
+}
+}
+
+
+// =====================================================
+// BUILDER — стандартний набір «Наминайко»
+// =====================================================
+
+class NamynaikoBuilder implements GiftSetBuilder {
+
+private GiftSet giftSet;
+
+
+public NamynaikoBuilder() {
+reset();
+}
+
+
+@Override
+public void reset() {
+giftSet = new GiftSet();
+}
+
+
+@Override
+public void setName() {
+giftSet.setName("Наминайко");
+}
+
+
+@Override
+public void setLollipopsWeight() {
+giftSet.setLollipopsWeight(0.20);
+}
+
+
+@Override
+public void setChocolateWeight() {
+giftSet.setChocolateWeight(0.70);
+}
+
+
+@Override
+public void setWafersWeight() {
+giftSet.setWafersWeight(0.60);
+}
+
+
+@Override
+public void setDrageeWeight() {
+giftSet.setDrageeWeight(0.50);
+}
+
+
+@Override
+public GiftSet getGiftSet() {
+return giftSet;
+}
+}
+
+
+// =====================================================
+// BUILDER — екстра набір «Пан Коцький»
+// =====================================================
+
+class PanKotskyiBuilder implements GiftSetBuilder {
+
+private GiftSet giftSet;
+
+
+public PanKotskyiBuilder() {
+reset();
+}
+
+
+@Override
+public void reset() {
+giftSet = new GiftSet();
+}
+
+
+@Override
+public void setName() {
+giftSet.setName("Пан Коцький");
+}
+
+
+@Override
+public void setLollipopsWeight() {
+giftSet.setLollipopsWeight(0.10);
+}
+
+
+@Override
+public void setChocolateWeight() {
+giftSet.setChocolateWeight(1.00);
+}
+
+
+@Override
+public void setWafersWeight() {
+giftSet.setWafersWeight(0.40);
+}
+
+
+@Override
+public void setDrageeWeight() {
+giftSet.setDrageeWeight(0.50);
+}
+
+
+@Override
+public GiftSet getGiftSet() {
+return giftSet;
+}
+}
+
+
+// =====================================================
+// ДИРЕКТОР — керує процесом створення набору
+// =====================================================
+
+class PackagingDirector {
+
+private GiftSetBuilder builder;
+
+
+public void setBuilder(GiftSetBuilder builder) {
+this.builder = builder;
+}
+
+
+public GiftSet createGiftSet() {
+
+builder.reset();
+
+builder.setName();
+builder.setLollipopsWeight();
+builder.setChocolateWeight();
+builder.setWafersWeight();
+builder.setDrageeWeight();
+
+return builder.getGiftSet();
+}
+}
+
+
+// =====================================================
+// ГОЛОВНИЙ КЛАС
+// =====================================================
+
+public class ооап4 {
+
+public static void main(String[] args) {
+
+Scanner scanner = new Scanner(System.in);
+
+
+System.out.println("======================================");
+System.out.println(" КОНДИТЕРСЬКА ФАБРИКА");
+System.out.println(" СИСТЕМА ПАКУВАННЯ");
+System.out.println("======================================");
+
+
+// =================================================
+// Введення вартості солодощів за 1 кг
+// =================================================
+
+System.out.println();
+System.out.println("Введіть вартість солодощів за 1 кг:");
+
+System.out.print("Льодяники (грн/кг): ");
+double lollipopsPrice = scanner.nextDouble();
+
+System.out.print("Шоколадні цукерки (грн/кг): ");
+double chocolatePrice = scanner.nextDouble();
+
+System.out.print("Вафлі (грн/кг): ");
+double wafersPrice = scanner.nextDouble();
+
+System.out.print("Драже (грн/кг): ");
+double drageePrice = scanner.nextDouble();
+
+
+// =================================================
+// Вибір набору оператором
+// =================================================
+
+System.out.println();
+System.out.println("Оберіть подарунковий набір:");
+
+System.out.println("1 — Ласунка (економічний)");
+System.out.println("2 — Наминайко (стандартний)");
+System.out.println("3 — Пан Коцький (екстра)");
+
+System.out.print("Ваш вибір: ");
+
+int choice = scanner.nextInt();
+
+
+// =================================================
+// Створення Builder
+// =================================================
+
+GiftSetBuilder builder;
+
+
+switch (choice) {
+
+case 1:
+builder = new LasunkaBuilder();
+break;
+
+case 2:
+builder = new NamynaikoBuilder();
+break;
+
+case 3:
+builder = new PanKotskyiBuilder();
+break;
+
+default:
+System.out.println("Неправильний вибір.");
+scanner.close();
+return;
+}
+
+
+// =================================================
+// Створення набору директором
+// =================================================
+
+PackagingDirector director =
+new PackagingDirector();
+
+director.setBuilder(builder);
+
+GiftSet giftSet =
+director.createGiftSet();
+
+
+// =================================================
+// Передача цін за кг
+// =================================================
+
+giftSet.setLollipopsPrice(lollipopsPrice);
+
+giftSet.setChocolatePrice(chocolatePrice);
+
+giftSet.setWafersPrice(wafersPrice);
+
+giftSet.setDrageePrice(drageePrice);
+
+
+// =================================================
+// Виведення інформації
+// =================================================
+
+giftSet.showInfo();
+
+
+scanner.close();
+}
+}
