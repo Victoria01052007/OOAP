@@ -1,0 +1,89 @@
+// Абстрактний суперклас
+abstract class Figure {
+
+// Абстрактний метод обчислення площі
+public abstract double calculateArea();
+
+// Загальний метод для всіх фігур
+public void showArea() {
+System.out.println("Площа: " + calculateArea());
+}
+}
+
+
+// Клас Квадрат
+class Square extends Figure {
+
+private double side;
+
+public Square(double side) {
+System.out.println("Об’єкт створено");
+this.side = side;
+}
+
+@Override
+public double calculateArea() {
+return side * side;
+}
+}
+
+
+// Клас Прямокутник
+class Rectangle extends Figure {
+
+private double width;
+private double height;
+
+public Rectangle(double width, double height) {
+System.out.println("Об’єкт створено");
+this.width = width;
+this.height = height;
+}
+
+@Override
+public double calculateArea() {
+return width * height;
+}
+}
+
+
+// Клас Круг
+class Circle extends Figure {
+
+private double radius;
+
+public Circle(double radius) {
+System.out.println("Об’єкт створено");
+this.radius = radius;
+}
+
+@Override
+public double calculateArea() {
+return Math.PI * radius * radius;
+}
+}
+
+
+// Головний клас
+public class ооап2 {
+
+public static void main(String[] args) {
+
+System.out.println("=== КВАДРАТ ===");
+
+Figure square = new Square(5);
+square.showArea();
+
+
+System.out.println("\n=== ПРЯМОКУТНИК ===");
+
+Figure rectangle = new Rectangle(4, 6);
+rectangle.showArea();
+
+
+System.out.println("\n=== КРУГ ===");
+
+Figure circle = new Circle(3);
+circle.showArea();
+}
+}
