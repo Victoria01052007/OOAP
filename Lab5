@@ -1,0 +1,271 @@
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+// Базовий клас геометричної фігури
+abstract class Shape {
+    protected int x, y;
+    protected Color color;
+
+    public Shape(int x, int y, Color color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+    }
+
+    public abstract double calculateArea();
+
+    public abstract Point getCircumcircleCenter();
+
+    public abstract void draw(Graphics2D g);
+}
+
+// Коло
+class Circle extends Shape {
+    private final int radius = 45;
+
+    public Circle(int x, int y, Color color) {
+        super(x, y, color);
+    }
+
+    public double calculateArea() {
+        return Math.PI * radius * radius;
+    }
+
+    public Point getCircumcircleCenter() {
+        return new Point(x, y);
+    }
+
+    public void draw(Graphics2D g) {
+        g.setColor(color);
+        g.fillOval(x - radius, y - radius, radius * 2, radius * 2);
+    }
+}
+
+// Прямокутник
+class RectangleShape extends Shape {
+    private final int width = 100;
+    private final int height = 70;
+
+    public RectangleShape(int x, int y, Color color) {
+        super(x, y, color);
+    }
+
+    public double calculateArea() {
+        return width * height;
+    }
+
+    public Point getCircumcircleCenter() {
+        return new Point(x, y);
+    }
+
+    public void draw(Graphics2D g) {
+        g.setColor(color);
+        g.fillRect(x - width / 2, y - height / 2, width, height);
+    }
+}
+
+// Трикутник
+class Triangle extends Shape {
+    private final int[] px;
+    private final int[] py;
+
+    public Triangle(int x, int y, Color color) {
+        super(x, y, color);
+
+        px = new int[]{x, x - 50, x + 50};
+        py = new int[]{y - 50, y + 40, y + 40};
+    }
+
+    public double calculateArea() {
+        return Math.abs(
+            px[0] * (py[1] - py[2]) +
+            px[1] * (py[2] - py[0]) +
+            px[2] * (py[0] - py[1])
+        ) / 2.0;
+    }
+
+    public Point getCircumcircleCenter() {
+        double ax = px[0], ay = py[0];
+        double bx = px[1], by = py[1];
+        double cx = px[2], cy = py[2];
+
+        double d = 2 * (
+            ax * (by - cy) +
+            bx * (cy - ay) +
+            cx * (ay - by)
+        );
+
+        double ux = (
+            (ax * ax + ay * ay) * (by - cy) +
+            (bx * bx + by * by) * (cy - ay) +
+            (cx * cx + cy * cy) * (ay - by)
+        ) / d;
+
+        double uy = (
+            (ax * ax + ay * ay) * (cx - bx) +
+            (bx * bx + by * by) * (ax - cx) +
+            (cx * cx + cy * cy) * (bx - ax)
+        ) / d;
+
+        return new Point((int) Math.round(ux), (int) Math.round(uy));
+    }
+
+    public void draw(Graphics2D g) {
+        g.setColor(color);
+        g.fillPolygon(px, py, 3);
+    }
+}
+
+// Абстрактний творець (Factory Method)
+abstract class ShapeCreator {
+    public abstract Shape createShape(int x, int y, Color color);
+}
+
+// Фабрика кола
+class CircleCreator extends ShapeCreator {
+    public Shape createShape(int x, int y, Color color) {
+        return new Circle(x, y, color);
+    }
+}
+
+// Фабрика прямокутника
+class RectangleCreator extends ShapeCreator {
+    public Shape createShape(int x, int y, Color color) {
+        return new RectangleShape(x, y, color);
+    }
+}
+
+// Фабрика трикутника
+class TriangleCreator extends ShapeCreator {
+    public Shape createShape(int x, int y, Color color) {
+        return new Triangle(x, y, color);
+    }
+}
+
+// Панель для малювання
+class DrawingPanel extends JPanel {
+    private final ArrayList<Shape> shapes = new ArrayList<>();
+
+    public DrawingPanel() {
+        setBackground(Color.WHITE);
+
+        addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                MainWindow.createSelectedShape(e.getX(), e.getY());
+            }
+        });
+    }
+
+    public void addShape(Shape shape) {
+        shapes.add(shape);
+        repaint();
+    }
+
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g;
+
+        for (Shape shape : shapes) {
+            shape.draw(g2);
+        }
+    }
+}
+
+// Головне вікно програми
+class MainWindow extends JFrame {
+    private static DrawingPanel drawingPanel;
+    private static JComboBox<String> shapeBox;
+    private static Color selectedColor = Color.BLUE;
+    private static JLabel information;
+
+    public MainWindow() {
+        setTitle("Геометричні фігури - Factory Method");
+        setSize(750, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel topPanel = new JPanel();
+
+        shapeBox = new JComboBox<>(
+            new String[]{"Коло", "Прямокутник", "Трикутник"}
+        );
+
+        JButton colorButton = new JButton("Вибрати колір");
+
+        colorButton.addActionListener(e -> {
+            Color color = JColorChooser.showDialog(
+                this, "Виберіть колір", selectedColor
+            );
+
+            if (color != null) {
+                selectedColor = color;
+            }
+        });
+
+        topPanel.add(new JLabel("Фігура:"));
+        topPanel.add(shapeBox);
+        topPanel.add(colorButton);
+
+        drawingPanel = new DrawingPanel();
+        information = new JLabel(
+            "Оберіть фігуру та натисніть на панель для малювання."
+        );
+
+        add(topPanel, BorderLayout.NORTH);
+        add(drawingPanel, BorderLayout.CENTER);
+        add(information, BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    public static void createSelectedShape(int x, int y) {
+        String selected = (String) shapeBox.getSelectedItem();
+
+        ShapeCreator creator;
+
+        switch (selected) {
+            case "Коло":
+                creator = new CircleCreator();
+                break;
+
+            case "Прямокутник":
+                creator = new RectangleCreator();
+                break;
+
+            case "Трикутник":
+                creator = new TriangleCreator();
+                break;
+
+            default:
+                return;
+        }
+
+        Shape shape = creator.createShape(x, y, selectedColor);
+
+        drawingPanel.addShape(shape);
+
+        Point center = shape.getCircumcircleCenter();
+
+        information.setText(String.format(
+            "Площа: %.2f | Колір: RGB(%d, %d, %d) | " +
+            "Центр описаного кола: (%d, %d)",
+            shape.calculateArea(),
+            selectedColor.getRed(),
+            selectedColor.getGreen(),
+            selectedColor.getBlue(),
+            center.x,
+            center.y
+        ));
+    }
+}
+
+// Головний клас
+public class ooap5 {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new MainWindow());
+    }
+}
