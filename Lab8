@@ -1,0 +1,268 @@
+
+import java.util.Scanner;
+
+// Реалізація (Implementor)
+interface SalaryPayment {
+    double calculateSalary(
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork
+    );
+}
+
+// Погодинна оплата
+class HourlyPayment implements SalaryPayment {
+
+    @Override
+    public double calculateSalary(
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork
+    ) {
+        return hours * hourlyRate;
+    }
+}
+
+// Відрядна оплата
+class PieceworkPayment implements SalaryPayment {
+
+    @Override
+    public double calculateSalary(
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork
+    ) {
+        return completedWork * pricePerWork;
+    }
+}
+
+// Абстракція (Abstraction)
+abstract class Employee {
+
+    protected String name;
+    protected String position;
+    protected double hours;
+    protected double hourlyRate;
+    protected int completedWork;
+    protected double pricePerWork;
+
+    protected SalaryPayment payment;
+
+    public Employee(
+        String name,
+        String position,
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork,
+        SalaryPayment payment
+    ) {
+        this.name = name;
+        this.position = position;
+        this.hours = hours;
+        this.hourlyRate = hourlyRate;
+        this.completedWork = completedWork;
+        this.pricePerWork = pricePerWork;
+        this.payment = payment;
+    }
+
+    public abstract String getEmployeeType();
+
+    public void setPayment(SalaryPayment payment) {
+        this.payment = payment;
+    }
+
+    public double getSalary() {
+        return payment.calculateSalary(
+            hours,
+            hourlyRate,
+            completedWork,
+            pricePerWork
+        );
+    }
+
+    public void showInfo() {
+        System.out.println("\nТип працівника: " + getEmployeeType());
+        System.out.println("ПІБ: " + name);
+        System.out.println("Посада: " + position);
+        System.out.printf("Заробітна плата: %.2f грн%n", getSalary());
+    }
+}
+
+// Працівник офісу
+class OfficeEmployee extends Employee {
+
+    public OfficeEmployee(
+        String name,
+        String position,
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork,
+        SalaryPayment payment
+    ) {
+        super(
+            name, position, hours, hourlyRate,
+            completedWork, pricePerWork, payment
+        );
+    }
+
+    @Override
+    public String getEmployeeType() {
+        return "Офісний працівник";
+    }
+}
+
+// Працівник виробництва
+class ProductionEmployee extends Employee {
+
+    public ProductionEmployee(
+        String name,
+        String position,
+        double hours,
+        double hourlyRate,
+        int completedWork,
+        double pricePerWork,
+        SalaryPayment payment
+    ) {
+        super(
+            name, position, hours, hourlyRate,
+            completedWork, pricePerWork, payment
+        );
+    }
+
+    @Override
+    public String getEmployeeType() {
+        return "Працівник виробництва";
+    }
+}
+
+// Головний клас програми
+public class ooap8 {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        int choice;
+
+        do {
+            System.out.println("\n===== БУХГАЛТЕРІЯ =====");
+            System.out.println("1. Створити офісного працівника");
+            System.out.println("2. Створити працівника виробництва");
+            System.out.println("3. Вийти");
+            System.out.print("Ваш вибір: ");
+
+            choice = readInt(scanner);
+
+            if (choice == 1 || choice == 2) {
+
+                System.out.print("Введіть ПІБ працівника: ");
+                String name = scanner.nextLine();
+
+                System.out.print("Введіть посаду: ");
+                String position = scanner.nextLine();
+
+                System.out.println("\nОберіть спосіб оплати:");
+                System.out.println("1. Погодинна оплата");
+                System.out.println("2. Відрядна оплата");
+                System.out.print("Ваш вибір: ");
+
+                int paymentChoice = readInt(scanner);
+
+                SalaryPayment payment;
+
+                if (paymentChoice == 1) {
+                    payment = new HourlyPayment();
+                } else if (paymentChoice == 2) {
+                    payment = new PieceworkPayment();
+                } else {
+                    System.out.println("Неправильний спосіб оплати!");
+                    continue;
+                }
+
+                System.out.print("Кількість відпрацьованих годин: ");
+                double hours = readDouble(scanner);
+
+                System.out.print("Оплата за одну годину (грн): ");
+                double hourlyRate = readDouble(scanner);
+
+                System.out.print("Кількість виконаних робіт: ");
+                int completedWork = readInt(scanner);
+
+                System.out.print("Оплата за одну виконану роботу (грн): ");
+                double pricePerWork = readDouble(scanner);
+
+                Employee employee;
+
+                if (choice == 1) {
+                    employee = new OfficeEmployee(
+                        name, position, hours, hourlyRate,
+                        completedWork, pricePerWork, payment
+                    );
+                } else {
+                    employee = new ProductionEmployee(
+                        name, position, hours, hourlyRate,
+                        completedWork, pricePerWork, payment
+                    );
+                }
+
+                employee.showInfo();
+
+            } else if (choice == 3) {
+
+                System.out.println("Програму завершено.");
+
+            } else {
+
+                System.out.println("Неправильний вибір!");
+            }
+
+        } while (choice != 3);
+
+        scanner.close();
+    }
+
+    // Зчитування цілого числа
+    private static int readInt(Scanner scanner) {
+        while (true) {
+            try {
+                int value = Integer.parseInt(scanner.nextLine());
+
+                if (value < 0) {
+                    System.out.print("Введіть невід'ємне число: ");
+                    continue;
+                }
+
+                return value;
+
+            } catch (NumberFormatException e) {
+                System.out.print("Введіть ціле число: ");
+            }
+        }
+    }
+
+    // Зчитування дійсного числа
+    private static double readDouble(Scanner scanner) {
+        while (true) {
+            try {
+                double value = Double.parseDouble(
+                    scanner.nextLine().replace(',', '.')
+                );
+
+                if (value < 0) {
+                    System.out.print("Введіть невід'ємне число: ");
+                    continue;
+                }
+
+                return value;
+
+            } catch (NumberFormatException e) {
+                System.out.print("Введіть правильне число: ");
+            }
+        }
+    }
+}
