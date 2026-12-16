@@ -1,0 +1,314 @@
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+// =====================================================
+// Абстрактний клас ювелірного виробу
+// =====================================================
+
+abstract class Jewelry {
+
+protected String name;
+protected String metal;
+protected double weight;
+protected int complexity;
+
+public Jewelry(String name, String metal,
+double weight, int complexity) {
+
+this.name= name;
+this.metal = metal;
+this.weight = weight;
+this.complexity = complexity;
+}
+
+// Вартість роботи залежить від складності,
+// але для золота і срібла вона однакова.
+protected double getWorkPrice() {
+return complexity * 500;
+}
+
+// Ціна металу
+protected double getMetalPrice() {
+
+if (metal.equals("Золото")) {
+return weight * 4000;
+} else {
+return weight * 100;
+}
+}
+
+// Загальна вартість виробу
+public double getPrice() {
+return getMetalPrice() + getWorkPrice();
+}
+
+public void showInfo() {
+
+System.out.println("Виріб: " + name);
+System.out.println("Метал: " + metal);
+System.out.println("Вага: " + weight + " г");
+System.out.println("Складність роботи: " + complexity);
+System.out.println("Вартість роботи: " + getWorkPrice() + " грн");
+System.out.println("Загальна вартість: " + getPrice() + " грн");
+}
+}
+
+
+// =====================================================
+// Конкретні класи виробів
+// =====================================================
+
+class Earrings extends Jewelry {
+
+public Earrings(String metal, double weight, int complexity) {
+
+super("Сережки", metal, weight, complexity);
+}
+}
+
+
+class Ring extends Jewelry {
+
+public Ring(String metal, double weight, int complexity) {
+
+super("Каблучка", metal, weight, complexity);
+}
+}
+
+
+class Chain extends Jewelry {
+
+public Chain(String metal, double weight, int complexity) {
+
+super("Ланцюжок", metal, weight, complexity);
+}
+}
+
+
+class Pendant extends Jewelry {
+
+public Pendant(String metal, double weight, int complexity) {
+
+super("Підвіска", metal, weight, complexity);
+}
+}
+
+
+class Bracelet extends Jewelry {
+
+public Bracelet(String metal, double weight, int complexity) {
+
+super("Браслет", metal, weight, complexity);
+}
+}
+
+
+// =====================================================
+// Абстрактна фабрика
+// =====================================================
+
+interface JewelryFactory {
+
+Jewelry createEarrings(double weight, int complexity);
+
+Jewelry createRing(double weight, int complexity);
+
+Jewelry createChain(double weight, int complexity);
+
+Jewelry createPendant(double weight, int complexity);
+
+Jewelry createBracelet(double weight, int complexity);
+}
+
+
+// =====================================================
+// Фабрика золотих виробів
+// =====================================================
+
+class GoldFactory implements JewelryFactory {
+
+@Override
+public Jewelry createEarrings(double weight, int complexity) {
+
+return new Earrings("Золото", weight, complexity);
+}
+
+@Override
+public Jewelry createRing(double weight, int complexity) {
+
+return new Ring("Золото", weight, complexity);
+}
+
+@Override
+public Jewelry createChain(double weight, int complexity) {
+
+return new Chain("Золото", weight, complexity);
+}
+
+@Override
+public Jewelry createPendant(double weight, int complexity) {
+
+return new Pendant("Золото", weight, complexity);
+}
+
+@Override
+public Jewelry createBracelet(double weight, int complexity) {
+
+return new Bracelet("Золото", weight, complexity);
+}
+}
+
+// =====================================================
+// Фабрика срібних виробів
+// =====================================================
+
+class SilverFactory implements JewelryFactory {
+
+@Override
+public Jewelry createEarrings(double weight, int complexity) {
+
+return new Earrings("Срібло", weight, complexity);
+}
+
+@Override
+public Jewelry createRing(double weight, int complexity) {
+
+return new Ring("Срібло", weight, complexity);
+}
+
+@Override
+public Jewelry createChain(double weight, int complexity) {
+
+return new Chain("Срібло", weight, complexity);
+}
+
+@Override
+public Jewelry createPendant(double weight, int complexity) {
+
+return new Pendant("Срібло", weight, complexity);
+}
+
+@Override
+public Jewelry createBracelet(double weight, int complexity) {
+
+return new Bracelet("Срібло", weight, complexity);
+}
+}
+
+
+// =====================================================
+// Каталог ювелірних виробів
+// =====================================================
+
+class JewelryCatalog {
+
+private List<Jewelry> products = new ArrayList<>();
+
+public void add(Jewelry product) {
+
+products.add(product);
+}
+
+public void showCategory(String metal) {
+
+System.out.println();
+System.out.println("======================================");
+System.out.println("КАТАЛОГ: " + metal.toUpperCase());
+System.out.println("======================================");
+
+for (Jewelry product : products) {
+
+if (product.metal.equals(metal)) {
+
+product.showInfo();
+
+System.out.println("--------------------------------------");
+}
+}
+}
+}
+
+
+// =====================================================
+// Головний клас
+// =====================================================
+
+public class ооап3{
+
+public static void main(String[] args) {
+
+// Створення фабрик
+JewelryFactory goldFactory = new GoldFactory();
+JewelryFactory silverFactory = new SilverFactory();
+
+
+// Створення каталогу
+JewelryCatalog catalog = new JewelryCatalog();
+
+
+// ==============================================
+// ЗОЛОТІ ВИРОБИ
+// ==============================================
+
+catalog.add(
+goldFactory.createEarrings(8, 2)
+);
+
+catalog.add(
+goldFactory.createRing(5, 1)
+);
+
+catalog.add(
+goldFactory.createChain(15, 3)
+);
+
+catalog.add(
+goldFactory.createPendant(6, 2)
+);
+
+catalog.add(
+goldFactory.createBracelet(20, 3)
+);
+
+
+// ==============================================
+// СРІБНІ ВИРОБИ
+// ==============================================
+
+catalog.add(
+silverFactory.createEarrings(10, 2)
+);
+
+catalog.add(
+silverFactory.createRing(7, 1)
+);
+
+catalog.add(
+silverFactory.createChain(20, 3)
+);
+
+catalog.add(
+silverFactory.createPendant(8, 2)
+);
+
+catalog.add(
+silverFactory.createBracelet(25, 3)
+);
+
+
+// ==============================================
+// Перегляд каталогу «Золото»
+// ==============================================
+
+catalog.showCategory("Золото");
+
+
+// ==============================================
+// Перегляд каталогу «Срібло»
+// ==============================================
+
+catalog.showCategory("Срібло");
+}
+}
