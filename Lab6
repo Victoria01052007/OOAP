@@ -1,0 +1,279 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Абстрактний клас-прототип
+abstract class House {
+    protected double area;
+    protected int floors;
+    protected String address;
+    protected ArrayList<String> owners;
+
+    public House(double area, int floors, String address,
+                 ArrayList<String> owners) {
+        this.area = area;
+        this.floors = floors;
+        this.address = address;
+        this.owners = new ArrayList<>(owners);
+    }
+
+    // Метод клонування
+    public abstract House cloneHouse();
+
+    public void setArea(double area) {
+        this.area = area;
+    }
+
+    public void setFloors(int floors) {
+        this.floors = floors;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public void addOwner(String owner) {
+        owners.add(owner);
+    }
+
+    public abstract String getType();
+
+    public void showInfo() {
+        System.out.println("Тип будинку: " + getType());
+        System.out.println("Адреса: " + address);
+        System.out.println("Площа: " + area + " м2");
+        System.out.println("Кількість поверхів: " + floors);
+        System.out.println("Власники:");
+
+        for (String owner : owners) {
+            System.out.println(" - " + owner);
+        }
+    }
+}
+
+// Багатоквартирний будинок
+class ApartmentBuilding extends House {
+
+    public ApartmentBuilding(double area, int floors,
+                             String address,
+                             ArrayList<String> owners) {
+        super(area, floors, address, owners);
+    }
+
+    @Override
+    public House cloneHouse() {
+        return new ApartmentBuilding(
+            area, floors, address, owners
+        );
+    }
+
+    @Override
+    public String getType() {
+        return "Багатоквартирний будинок";
+    }
+}
+
+// Котедж
+class Cottage extends House {
+
+    public Cottage(double area, int floors,
+                   String address,
+                   ArrayList<String> owners) {
+        super(area, floors, address, owners);
+    }
+
+    @Override
+    public House cloneHouse() {
+        return new Cottage(
+            area, floors, address, owners
+        );
+    }
+
+    @Override
+    public String getType() {
+        return "Котедж";
+    }
+}
+
+// Головний клас програми
+public class ooap6 {
+
+    private static ArrayList<House> houses = new ArrayList<>();
+    private static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        // Створення початкових прототипів
+        ArrayList<String> apartmentOwners = new ArrayList<>();
+        apartmentOwners.add("Іваненко Іван");
+        apartmentOwners.add("Петренко Олена");
+
+        House apartmentPrototype = new ApartmentBuilding(
+            1200, 5, "м. Львів, вул. Шевченка, 10",
+            apartmentOwners
+        );
+
+        ArrayList<String> cottageOwners = new ArrayList<>();
+        cottageOwners.add("Коваленко Андрій");
+
+        House cottagePrototype = new Cottage(
+            180, 2, "м. Львів, вул. Зелена, 15",
+            cottageOwners
+        );
+
+        int choice;
+
+        do {
+            System.out.println("\n===== МЕНЮ =====");
+            System.out.println("1. Створити копію багатоквартирного будинку");
+            System.out.println("2. Створити копію котеджу");
+            System.out.println("3. Переглянути всі будинки");
+            System.out.println("4. Редагувати будинок");
+            System.out.println("5. Вийти");
+            System.out.print("Ваш вибір: ");
+
+            choice = readInt();
+
+            switch (choice) {
+
+                case 1:
+                    House apartment = apartmentPrototype.cloneHouse();
+                    houses.add(apartment);
+                    System.out.println(
+                        "Копію багатоквартирного будинку створено!"
+                    );
+                    break;
+
+                case 2:
+                    House cottage = cottagePrototype.cloneHouse();
+                    houses.add(cottage);
+                    System.out.println("Копію котеджу створено!");
+                    break;
+
+                case 3:
+                    showAllHouses();
+                    break;
+
+                case 4:
+                    editHouse();
+                    break;
+
+                case 5:
+                    System.out.println("Програму завершено.");
+                    break;
+
+                default:
+                    System.out.println("Неправильний вибір!");
+            }
+
+        } while (choice != 5);
+
+        scanner.close();
+    }
+
+    // Перегляд усіх будинків
+    private static void showAllHouses() {
+
+        if (houses.isEmpty()) {
+            System.out.println("Список будинків порожній.");
+            return;
+        }
+
+        for (int i = 0; i < houses.size(); i++) {
+            System.out.println("\nБудинок №" + (i + 1));
+            houses.get(i).showInfo();
+        }
+    }
+
+    // Редагування будинку
+    private static void editHouse() {
+
+        if (houses.isEmpty()) {
+            System.out.println("Немає будинків для редагування.");
+            return;
+        }
+
+        showAllHouses();
+
+        System.out.print("\nВведіть номер будинку: ");
+        int index = readInt() - 1;
+
+        if (index < 0 || index >= houses.size()) {
+            System.out.println("Неправильний номер!");
+            return;
+        }
+
+        House house = houses.get(index);
+
+        System.out.println("\nЩо бажаєте змінити?");
+        System.out.println("1. Адресу");
+        System.out.println("2. Площу");
+        System.out.println("3. Кількість поверхів");
+        System.out.println("4. Додати власника");
+
+        System.out.print("Ваш вибір: ");
+        int option = readInt();
+
+        switch (option) {
+
+            case 1:
+                System.out.print("Нова адреса: ");
+                house.setAddress(scanner.nextLine());
+                break;
+
+            case 2:
+                System.out.print("Нова площа: ");
+                house.setArea(readDouble());
+                break;
+
+            case 3:
+                System.out.print("Нова кількість поверхів: ");
+                house.setFloors(readInt());
+                break;
+
+            case 4:
+                System.out.print("ПІБ нового власника: ");
+                house.addOwner(scanner.nextLine());
+                break;
+
+            default:
+                System.out.println("Неправильний вибір!");
+                return;
+        }
+
+        System.out.println("Інформацію успішно змінено!");
+    }
+
+    // Зчитування цілого числа
+    private static int readInt() {
+        while (true) {
+            try {
+                int value = Integer.parseInt(scanner.nextLine());
+                return value;
+            } catch (NumberFormatException e) {
+                System.out.print("Введіть ціле число: ");
+            }
+        }
+    }
+
+    // Зчитування дійсного числа
+    private static double readDouble() {
+        while (true) {
+            try {
+                double value = Double.parseDouble(
+                    scanner.nextLine().replace(',', '.')
+                );
+
+                if (value <= 0) {
+                    System.out.print("Число повинно бути додатним: ");
+                    continue;
+                }
+
+                return value;
+
+            } catch (NumberFormatException e) {
+                System.out.print("Введіть правильне число: ");
+            }
+        }
+    }
+}
