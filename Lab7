@@ -1,0 +1,114 @@
+
+import java.util.Scanner;
+
+// Загальний інтерфейс для заряджання ноутбука
+interface LaptopCharger {
+    void chargeLaptop();
+}
+
+// Нова система вагона
+class NewVagonSystem {
+
+    public void MatchSocket() {
+        System.out.println("Використовується сучасна розетка.");
+        System.out.println("Ноутбук успішно підключено до живлення.");
+    }
+}
+
+// Стара система вагона
+class OldVagonSystem {
+
+    public void ThinSocket() {
+        System.out.println("Використовується стара вузька розетка.");
+        System.out.println("Живлення отримано через стару систему.");
+    }
+}
+
+// Адаптер для старої системи
+class OldVagonAdapter implements LaptopCharger {
+
+    private OldVagonSystem oldSystem;
+
+    public OldVagonAdapter(OldVagonSystem oldSystem) {
+        this.oldSystem = oldSystem;
+    }
+
+    @Override
+    public void chargeLaptop() {
+        System.out.println("Адаптер перетворює старий роз'єм...");
+        oldSystem.ThinSocket();
+    }
+}
+
+// Заряджання через нову систему
+class NewVagonCharger implements LaptopCharger {
+
+    private NewVagonSystem newSystem;
+
+    public NewVagonCharger(NewVagonSystem newSystem) {
+        this.newSystem = newSystem;
+    }
+
+    @Override
+    public void chargeLaptop() {
+        newSystem.MatchSocket();
+    }
+}
+
+// Головний клас програми
+public class ooap7 {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        NewVagonSystem newVagon = new NewVagonSystem();
+        OldVagonSystem oldVagon = new OldVagonSystem();
+
+        LaptopCharger newCharger =
+                new NewVagonCharger(newVagon);
+
+        LaptopCharger oldCharger =
+                new OldVagonAdapter(oldVagon);
+
+        int choice;
+
+        do {
+            System.out.println("\n===== TRAIN =====");
+            System.out.println("1. Сісти у новий вагон");
+            System.out.println("2. Сісти у старий вагон");
+            System.out.println("3. Вийти з програми");
+            System.out.print("Ваш вибір: ");
+
+            while (!scanner.hasNextInt()) {
+                System.out.print("Введіть число: ");
+                scanner.next();
+            }
+
+            choice = scanner.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    System.out.println("\nВи обрали новий вагон.");
+                    newCharger.chargeLaptop();
+                    break;
+
+                case 2:
+                    System.out.println("\nВи обрали старий вагон.");
+                    oldCharger.chargeLaptop();
+                    break;
+
+                case 3:
+                    System.out.println("Програму завершено.");
+                    break;
+
+                default:
+                    System.out.println("Неправильний вибір!");
+            }
+
+        } while (choice != 3);
+
+        scanner.close();
+    }
+}
